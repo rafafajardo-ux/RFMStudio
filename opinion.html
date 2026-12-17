@@ -22,10 +22,14 @@ button{width:100%;border:0;border-radius:7px;background:#006d78;color:white;padd
 <label>Breve explicación de la columna (opcional)<textarea id="description" rows="4" maxlength="260" placeholder="Resume en dos o tres líneas la idea central de tu columna."></textarea></label>
 <label>Tamaño de la explicación <input id="descriptionSize" type="range" min="16" max="38" value="23"></label>
 <label>Enlace de la columna<input id="url" type="url" placeholder="https://rafaelfajardomoreno.com/opinion/..."></label>
-<label>Texto para publicar<textarea id="publicationText" rows="4" readonly placeholder="El texto con el enlace aparecerá aquí al introducir la URL."></textarea></label>
+<h2 style="margin-top:20px">Preparar publicación</h2>
+<label>Canal<select id="channel"><option value="linkedin">LinkedIn</option><option value="x">X</option><option value="story">Instagram Story</option><option value="post">Instagram Post</option><option value="wa">WhatsApp mensaje</option><option value="status">WhatsApp Status</option><option value="email">Email</option></select></label>
+<label>Texto de publicación<textarea id="publicationText" rows="7" readonly placeholder="Completa el título y el enlace para generar el contenido."></textarea></label>
+<label id="emailSubjectWrap" style="display:none">Asunto del email<input id="emailSubject" readonly></label>
 <button id="copyPublication" class="secondary" type="button">Copiar texto de publicación</button>
-
-<label>Formato<select id="format"><option value="1254,1254">Cuadrado institucional</option><option value="2160,2160">Cuadrado HD</option></select></label>
+<button id="downloadEmail" class="secondary" type="button" style="display:none">Descargar email HTML clicable</button>
+<p class="note" id="channelHint">El contenido se adapta al canal seleccionado.</p>
+<label>Formato de imagen<select id="format"><option value="1200,1200">Cuadrado · 1:1</option><option value="1080,1350">Vertical · 4:5</option><option value="1080,1920">Story / Status · 9:16</option><option value="1200,675">Horizontal · 16:9</option></select></label>
 <label>Identidad<select id="theme"><option value="0">Claro</option><option value="1">Oscuro</option></select></label>
 <label>Tamaño del título <input id="titleSize" type="range" min="42" max="104" value="76"></label>
 
@@ -39,34 +43,46 @@ button{width:100%;border:0;border-radius:7px;background:#006d78;color:white;padd
 <script>
 const $=id=>document.getElementById(id),c=$('canvas'),ctx=c.getContext('2d'),images=[],sources=[];
 async function load(i){const chunks=await Promise.all(Array.from({length:4},(_,j)=>fetch('assets/template-'+i+'-'+j+'.txt').then(r=>{if(!r.ok)throw Error('No se pudo cargar una plantilla');return r.text()})));sources[i]=chunks.join('').trim();const im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=sources[i]});images[i]=im}
-const state=()=>({kind:$('kind').value,section:$('sectionTitle').value.trim()||'OPINIÓN',article:$('article').value.trim(),description:$('description').value.trim(),descriptionSize:+$('descriptionSize').value,meta:$('meta').value.trim(),url:$('url').value.trim(),mode:+$('theme').value,format:$('format').value,titleSize:+$('titleSize').value});
+const state=()=>({kind:$('kind').value,section:$('sectionTitle').value.trim()||'OPINIÓN',article:$('article').value.trim(),description:$('description').value.trim(),descriptionSize:+$('descriptionSize').value,meta:$('meta').value.trim(),url:$('url').value.trim(),mode:+$('theme').value,format:$('format').value,titleSize:+$('titleSize').value,channel:$('channel').value});
+function publication(a){const title=a.article||'mi columna de opinión',summary=a.description?('\n\n'+a.description):'',url=a.url;switch(a.channel){
+case 'linkedin':return 'Comparto una nueva columna: '+title+'.'+summary+'\n\nTe invito a leerla y compartir tus reflexiones.\nLeer columna completa: '+url;
+case 'x':return title+': '+(a.description||'Una reflexión para abrir la conversación.')+' '+url;
+case 'story':return 'Texto sugerido para la Story: “'+title+'”.\nAñade el sticker de enlace con el texto “Leer columna completa” y pega esta URL: '+url;
+case 'post':return 'Nueva columna: '+title+'.'+summary+'\n\nLee la columna completa desde el enlace de mi biografía.\n\n#Opinión #HagamosQueSuceda';
+case 'wa':return 'Quiero compartirte mi nueva columna: '+title+'.'+summary+'\n\nLeer columna completa: '+url;
+case 'status':return 'Nueva columna: '+title+'.\nAñade este enlace en el texto de acompañamiento o compártelo en un mensaje: '+url;
+case 'email':return 'Hola,\n\nTe comparto mi nueva columna: '+title+'.'+summary+'\n\nHaz clic en la imagen para leer la columna completa o utiliza este enlace: '+url+'\n\nUn saludo.';
+default:return ''}}
+function updatePublication(a){const valid=validUrl(a.url),email=a.channel==='email';$('publicationText').value=valid?publication(a):'';$('emailSubjectWrap').style.display=email?'block':'none';$('downloadEmail').style.display=email&&valid?'block':'none';$('emailSubject').value='Nueva columna | '+(a.article||'Opinión');const hints={linkedin:'Imagen cuadrada + copy editorial + URL directa.',x:'Imagen horizontal + texto breve + URL directa.',story:'Imagen vertical 9:16. Añade el sticker de enlace desde Instagram.',post:'Imagen vertical 4:5 + copy. El enlace se dirige a la biografía.',wa:'Imagen cuadrada + mensaje + URL clicable en el chat.',status:'Imagen vertical 9:16 + texto de acompañamiento.',email:'Descarga un email HTML con la imagen completa enlazada al artículo.'};$('channelHint').textContent=hints[a.channel]||''}
 function wrap(t,max,font){ctx.font=font;const out=[];let line='';for(const word of t.split(/\s+/)){const test=line?line+' '+word:word;if(ctx.measureText(test).width>max&&line){out.push(line);line=word}else line=test}if(line)out.push(line);return out}
 function draw(){
  const a=state(),[w,h]=a.format.split(',').map(Number),img=images[a.mode];if(!img)return;
- const scale=w/1254,dark=!!a.mode,fg=dark?'#fffdf8':'#15213b',teal='#00bfc1';
- c.width=w;c.height=h;ctx.drawImage(img,0,0,w,h);
- // Zona editorial limpia: se retiran los textos y las dos líneas que venían impresos en el fondo.
- ctx.fillStyle=dark?'#00152e':'#fdfcf5';ctx.fillRect(0,250*scale,w,680*scale);
- const title=a.kind==='article'&&a.article?a.article:a.section;
+ const scale=Math.min(w/1254,h/1254),base=1254*scale,ox=(w-base)/2,oy=(h-base)/2,dark=!!a.mode,fg=dark?'#fffdf8':'#15213b',teal='#00bfc1';
+ c.width=w;c.height=h;ctx.fillStyle=dark?'#00152e':'#fdfcf5';ctx.fillRect(0,0,w,h);ctx.drawImage(img,ox,oy,base,base);
+ // Se conserva íntegra la plantilla corporativa, centrada y sin deformaciones.
+ ctx.fillStyle=dark?'#00152e':'#fdfcf5';ctx.fillRect(ox,oy+250*scale,base,680*scale);
+ const cx=w/2,title=a.kind==='article'&&a.article?a.article:a.section;
  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=teal;
- ctx.font='700 '+Math.round(25*scale)+'px system-ui';ctx.fillText(a.kind==='article'?'COLUMNA DE OPINIÓN':'OPINIÓN',w/2,350*scale);
- const size=a.titleSize*scale,lines=wrap(title,w*.84,'700 '+size+'px Georgia,serif').slice(0,3);
- ctx.fillStyle=fg;ctx.font='700 '+size+'px Georgia,serif';let y=500*scale-(lines.length-1)*size*.58;
- lines.forEach(line=>{ctx.fillText(line,w/2,y);y+=size*1.16});
- if(a.description){ctx.fillStyle=dark?'#dce8e9':'#35435a';const descSize=a.descriptionSize*scale;ctx.font='400 '+descSize+'px Georgia,serif';const descLines=wrap(a.description,w*.78,'400 '+descSize+'px Georgia,serif').slice(0,3);let dy=660*scale;descLines.forEach(line=>{ctx.fillText(line,w/2,dy);dy+=descSize*1.28})}
- if(a.meta){ctx.fillStyle=dark?'#b7d9dd':'#526078';ctx.font='600 '+Math.round(19*scale)+'px system-ui';ctx.fillText(a.meta,w/2,805*scale)}
- if(a.url){ctx.fillStyle=teal;ctx.font='700 '+Math.round(21*scale)+'px system-ui';ctx.fillText('LEER COLUMNA COMPLETA  ↗',w/2,865*scale)}
+ ctx.font='700 '+Math.round(25*scale)+'px system-ui';ctx.fillText(a.kind==='article'?'COLUMNA DE OPINIÓN':'OPINIÓN',cx,oy+350*scale);
+ const size=a.titleSize*scale,lines=wrap(title,base*.84,'700 '+size+'px Georgia,serif').slice(0,3);
+ ctx.fillStyle=fg;ctx.font='700 '+size+'px Georgia,serif';let y=oy+500*scale-(lines.length-1)*size*.58;
+ lines.forEach(line=>{ctx.fillText(line,cx,y);y+=size*1.16});
+ if(a.description){ctx.fillStyle=dark?'#dce8e9':'#35435a';const descSize=a.descriptionSize*scale;ctx.font='400 '+descSize+'px Georgia,serif';const descLines=wrap(a.description,base*.78,'400 '+descSize+'px Georgia,serif').slice(0,3);let dy=oy+660*scale;descLines.forEach(line=>{ctx.fillText(line,cx,dy);dy+=descSize*1.28})}
+ if(a.meta){ctx.fillStyle=dark?'#b7d9dd':'#526078';ctx.font='600 '+Math.round(19*scale)+'px system-ui';ctx.fillText(a.meta,cx,oy+805*scale)}
+ if(a.url){ctx.fillStyle=teal;ctx.font='700 '+Math.round(21*scale)+'px system-ui';ctx.fillText('LEER COLUMNA COMPLETA  ↗',cx,oy+865*scale)}
  $('status').textContent='Vista previa · plantilla '+(dark?'oscura':'clara')+' · '+w+' × '+h+' px';
  const link=$('openArticle');if(validUrl(a.url)){link.href=a.url;link.style.display='block'}else{link.style.display='none';link.removeAttribute('href')}
- const postTitle=a.article||'mi columna de opinión';$('publicationText').value=validUrl(a.url)?'Te invito a leer '+postTitle+'. Leer columna completa: '+a.url:'';
+ updatePublication(a);
 }
 function validUrl(s){try{const u=new URL(s);return u.protocol==='https:'||u.protocol==='http:'}catch{return false}}
 function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function save(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}
-$('copyPublication').onclick=async()=>{draw();const value=$('publicationText').value;if(!value){$('status').textContent='Introduce un enlace web válido para generar el texto de publicación.';return}try{await navigator.clipboard.writeText(value);$('status').textContent='Texto de publicación copiado con el enlace.'}catch{$('publicationText').focus();$('publicationText').select();$('status').textContent='Selecciona y copia el texto de publicación.'}};
+$('copyPublication').onclick=async()=>{draw();const value=$('publicationText').value;if(!value){$('status').textContent='Introduce un enlace web válido para generar el contenido.';return}try{await navigator.clipboard.writeText(value);$('status').textContent='Texto del canal copiado.'}catch{$('publicationText').focus();$('publicationText').select();$('status').textContent='Selecciona y copia el texto de publicación.'}};
+$('downloadEmail').onclick=()=>{const a=state();if(!validUrl(a.url))return;draw();const subject='Nueva columna | '+(a.article||'Opinión'),body=$('publicationText').value.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\n/g,'<br>'),png=c.toDataURL('image/png');const html='<!doctype html><html lang="es"><meta charset="utf-8"><title>'+esc(subject)+'</title><body style="font-family:Arial,sans-serif;color:#15213b;max-width:680px;margin:30px auto;padding:20px"><p>'+body+'</p><a href="'+esc(a.url)+'" target="_blank"><img src="'+png+'" alt="Leer columna completa" style="width:100%;height:auto;border:0"></a></body></html>';save(new Blob([html],{type:'text/html'}),'RFM-Email-columna.html')};
 $('png').onclick=()=>{draw();c.toBlob(b=>{if(b)save(b,'RFM-Opinion.png')},'image/png')};
 $('svg').onclick=()=>{draw();const a=state(),[w,h]=a.format.split(',').map(Number),scale=w/1254,dark=!!a.mode,fg=dark?'#fffdf8':'#15213b',bg=dark?'#00152e':'#fdfcf5',title=a.kind==='article'&&a.article?a.article:a.section;const size=a.titleSize*scale,lines=wrap(title,w*.84,'700 '+size+'px Georgia,serif').slice(0,3);let y=500*scale-(lines.length-1)*size*.58;const texts=lines.map(t=>{const z='<text x="'+w/2+'" y="'+y+'" text-anchor="middle" dominant-baseline="middle" font-family="Georgia,serif" font-size="'+size+'" font-weight="700" fill="'+fg+'">'+esc(t)+'</text>';y+=size*1.16;return z}).join('');const descSize=a.descriptionSize*scale,descLines=a.description?wrap(a.description,w*.78,'400 '+descSize+'px Georgia,serif').slice(0,3):[];const desc=descLines.map((t,i)=>'<text x="'+w/2+'" y="'+(660*scale+i*descSize*1.28)+'" text-anchor="middle" dominant-baseline="middle" font-family="Georgia,serif" font-size="'+descSize+'" fill="'+(dark?'#dce8e9':'#35435a')+'">'+esc(t)+'</text>').join('');const xml='<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'"><image width="'+w+'" height="'+h+'" href="'+sources[a.mode]+'"/><rect width="'+w+'" y="'+(250*scale)+'" height="'+(680*scale)+'" fill="'+bg+'"/><text x="'+w/2+'" y="'+(350*scale)+'" text-anchor="middle" dominant-baseline="middle" font-family="Arial,sans-serif" font-size="'+(25*scale)+'" font-weight="700" fill="#00bfc1">'+(a.kind==='article'?'COLUMNA DE OPINIÓN':'OPINIÓN')+'</text>'+texts+desc+(a.meta?'<text x="'+w/2+'" y="'+(805*scale)+'" text-anchor="middle" font-family="Arial,sans-serif" font-size="'+(19*scale)+'" fill="'+(dark?'#b7d9dd':'#526078')+'">'+esc(a.meta)+'</text>':'')+(a.url?'<text x="'+w/2+'" y="'+(865*scale)+'" text-anchor="middle" font-family="Arial,sans-serif" font-size="'+(21*scale)+'" font-weight="700" fill="#00bfc1">LEER COLUMNA COMPLETA</text>':'')+'</svg>';save(new Blob([xml],{type:'image/svg+xml'}),'RFM-Opinion.svg')};
 $('html').onclick=()=>{const a=state();if(!validUrl(a.url)){alert('Introduce un enlace web válido (https://...) para crear la tarjeta clicable.');return}draw();const png=c.toDataURL('image/png');const doc='<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(a.article||'Opinión · Rafael Fajardo Moreno')+'</title><body style="margin:0;background:#15213b;display:grid;place-items:center;min-height:100vh"><a href="'+esc(a.url)+'" target="_blank" rel="noopener" style="display:block;max-width:1000px"><img src="'+png+'" alt="Leer columna: '+esc(a.article||a.section)+'" style="display:block;width:100%;height:auto"></a></body></html>';save(new Blob([doc],{type:'text/html'}),'RFM-Opinion-clicable.html')};
 ['kind','sectionTitle','article','description','descriptionSize','meta','url','format','theme','titleSize'].forEach(id=>$(id).addEventListener('input',draw));
+$('channel').addEventListener('change',()=>{const formats={linkedin:'1200,1200',x:'1200,675',story:'1080,1920',post:'1080,1350',wa:'1200,1200',status:'1080,1920',email:'1200,1200'};$('format').value=formats[$('channel').value];draw()});
 Promise.all([load(0),load(1)]).then(draw).catch(e=>$('status').textContent='Error al cargar la identidad corporativa: '+e.message);
 </script></body></html>
