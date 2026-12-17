@@ -1,79 +1,64 @@
 <!doctype html>
-<html lang="es">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RFMStudio · Opinión</title>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RFMStudio · Opinión</title>
 <style>
-:root{--ink:#15213b;--teal:#00aeb5;--paper:#f7f6f1;--card:#fffdf8;--line:#dcd8cc}
-*{box-sizing:border-box}body{margin:0;background:#eceae2;color:var(--ink);font:15px system-ui,-apple-system,sans-serif}
-header{background:var(--ink);color:white;padding:18px 22px}header small{display:block;color:#8ee1df;margin-top:4px}
+*{box-sizing:border-box}body{margin:0;background:#eceae2;color:#15213b;font:15px system-ui}header{background:#15213b;color:#fff;padding:18px 22px}header small{display:block;color:#8ee1df;margin-top:4px}
 nav{max-width:1200px;margin:14px auto 0;padding:0 16px}nav a{color:#006d78;font-weight:650;text-decoration:none}
-main{max-width:1200px;margin:auto;padding:16px;display:grid;grid-template-columns:330px minmax(0,1fr);gap:16px}
-aside,section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
-h2{font-size:19px;margin:0 0 12px}label{display:block;margin:12px 0;font-size:13px;font-weight:600}
-input,textarea,select{display:block;width:100%;margin-top:5px;padding:10px;border:1px solid #b9c0c5;border-radius:7px;background:white;color:var(--ink);font:inherit}
-input[type=checkbox]{display:inline;width:auto;margin-right:7px}input[type=range]{padding:0}
-button{width:100%;border:0;border-radius:7px;background:#006d78;color:white;padding:11px 13px;margin:5px 0;font:inherit;font-weight:650;cursor:pointer}
-button.secondary{background:#e7eeec;color:var(--ink);border:1px solid #c5d3d1}
-.preview{background:#e8e6df;border-radius:8px;padding:12px}canvas{width:100%;height:auto;display:block;box-shadow:0 4px 18px #15213b18}
-.note{font-size:12px;color:#596477;line-height:1.45}#status{font-size:13px;color:#46546a;min-height:20px}
+main{max-width:1200px;margin:auto;padding:16px;display:grid;grid-template-columns:340px minmax(0,1fr);gap:16px}aside,section{background:#fffdf8;border:1px solid #dcd8cc;border-radius:12px;padding:16px;min-width:0}
+h2{font-size:19px;margin:0 0 12px}label{display:block;margin:12px 0;font-size:13px;font-weight:600}input,textarea,select{display:block;width:100%;margin-top:5px;padding:10px;border:1px solid #b9c0c5;border-radius:7px;background:white;color:#15213b;font:inherit}input[type=checkbox]{display:inline;width:auto;margin-right:7px}
+button{width:100%;border:0;border-radius:7px;background:#006d78;color:white;padding:11px 13px;margin:5px 0;font:inherit;font-weight:650;cursor:pointer}button.secondary{background:#e7eeec;color:#15213b;border:1px solid #c5d3d1}
+.preview{background:#e8e6df;border-radius:8px;padding:12px}canvas{width:100%;height:auto;display:block;box-shadow:0 4px 18px #15213b18}.note{font-size:12px;color:#596477;line-height:1.45}#status{font-size:13px;color:#46546a;min-height:20px}
+#openArticle{display:none;text-align:center;text-decoration:none;background:#15213b;color:#fff;padding:13px;border-radius:7px;margin-top:12px;font-weight:700}
 @media(max-width:760px){main{grid-template-columns:1fr}}
-</style></head>
-<body>
+</style></head><body>
 <header><strong>RF-M | RFMStudio · Opinión</strong><small>Decision Intelligence · GovTech · Tech4Dev</small></header>
 <nav><a href="v06.html">← Volver al estudio de frases</a></nav>
-<main>
-<aside>
+<main><aside>
 <h2>Identidad editorial</h2>
 <label>Tipo de pieza<select id="kind"><option value="general">Presentación general de Opinión</option><option value="article">Portada de columna</option></select></label>
-<label>Título principal<input id="title" maxlength="90" value="OPINIÓN"></label>
-<label>Frase editorial<textarea id="tagline" rows="3" maxlength="180">Pensar en voz alta también es parte del oficio.</textarea></label>
-<label id="articleLabel">Título de la columna<input id="article" maxlength="110" placeholder="Escribe el título de la columna"></label>
+<label>Título de sección<input id="sectionTitle" maxlength="60" value="OPINIÓN"></label>
+<label>Título de la columna<input id="article" maxlength="130" placeholder="Ej. Pareto es Cardenal"></label>
+<label>Frase editorial<textarea id="tagline" rows="2" maxlength="160">Pensar en voz alta también es parte del oficio.</textarea></label>
 <label>Fecha o tema<input id="meta" maxlength="90" placeholder="Fecha · Tema (opcional)"></label>
-<label><input id="showAuthor" type="checkbox" checked> Mostrar firma y marca profesional</label>
-<label>Formato<select id="format"><option value="1600,900">Horizontal 16:9</option><option value="1200,1200">Cuadrado</option><option value="1080,1350">Vertical 4:5</option></select></label>
-<label>Fondo<select id="theme"><option value="light">Claro</option><option value="dark">Oscuro</option></select></label>
-<label>Tamaño del título <input id="titleSize" type="range" min="54" max="150" value="112"></label>
-<label>Tamaño de la frase <input id="tagSize" type="range" min="24" max="64" value="38"></label>
-<button id="png">Exportar PNG</button><button id="svg" class="secondary">Exportar SVG</button>
-<p class="note">La pieza es editable: puedes cambiar textos, formato y tema. La exportación se genera desde la misma composición de la vista previa.</p>
-</aside>
-<section><p id="status" role="status">Vista previa editorial</p><div class="preview"><canvas id="canvas" width="1600" height="900"></canvas></div></section>
-</main>
+<label>Enlace de la columna<input id="url" type="url" placeholder="https://rafaelfajardomoreno.com/opinion/..."></label>
+<label><input id="showAuthor" type="checkbox" checked> Mostrar firma profesional</label>
+<label>Formato<select id="format"><option value="1254,1254">Cuadrado institucional</option><option value="2160,2160">Cuadrado HD</option></select></label>
+<label>Identidad<select id="theme"><option value="0">Claro</option><option value="1">Oscuro</option></select></label>
+<label>Tamaño del título <input id="titleSize" type="range" min="42" max="104" value="76"></label>
+<label>Tamaño de la frase <input id="tagSize" type="range" min="22" max="48" value="34"></label>
+<button id="png">Exportar PNG</button><button id="svg" class="secondary">Exportar SVG</button><button id="html" class="secondary">Crear tarjeta web clicable</button>
+<p class="note">La plantilla utiliza los fondos corporativos originales claro y oscuro del Studio, incluidos monograma, mapa, ondas y datos de contacto. El enlace se conserva en la tarjeta web; el PNG no puede contener hipervínculos activos.</p>
+</aside><section>
+<p id="status" role="status">Cargando plantillas corporativas…</p><div class="preview"><canvas id="canvas" width="1254" height="1254"></canvas></div>
+<a id="openArticle" target="_blank" rel="noopener">Leer columna completa ↗</a>
+<p class="note">La tarjeta web descargable abre el artículo al hacer clic en la imagen. Para redes sociales, publica el PNG junto con el enlace en el texto de la publicación.</p>
+</section></main>
 <script>
-const $=id=>document.getElementById(id),c=$('canvas'),ctx=c.getContext('2d');
-const state=()=>({kind:$('kind').value,title:$('title').value.trim()||'OPINIÓN',tag:$('tagline').value.trim(),article:$('article').value.trim(),meta:$('meta').value.trim(),author:$('showAuthor').checked,theme:$('theme').value,format:$('format').value,titleSize:+$('titleSize').value,tagSize:+$('tagSize').value});
-function wrap(text,max,font){ctx.font=font;const words=text.split(/\s+/),lines=[];let line='';for(const word of words){const t=line?line+' '+word:word;if(ctx.measureText(t).width>max&&line){lines.push(line);line=word}else line=t}if(line)lines.push(line);return lines}
+const $=id=>document.getElementById(id),c=$('canvas'),ctx=c.getContext('2d'),images=[],sources=[];
+async function load(i){const chunks=await Promise.all(Array.from({length:4},(_,j)=>fetch('assets/template-'+i+'-'+j+'.txt').then(r=>{if(!r.ok)throw Error('No se pudo cargar una plantilla');return r.text()})));sources[i]=chunks.join('').trim();const im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=sources[i]});images[i]=im}
+const state=()=>({kind:$('kind').value,section:$('sectionTitle').value.trim()||'OPINIÓN',article:$('article').value.trim(),tag:$('tagline').value.trim(),meta:$('meta').value.trim(),url:$('url').value.trim(),author:$('showAuthor').checked,mode:+$('theme').value,format:$('format').value,titleSize:+$('titleSize').value,tagSize:+$('tagSize').value});
+function wrap(t,max,font){ctx.font=font;const out=[];let line='';for(const word of t.split(/\s+/)){const test=line?line+' '+word:word;if(ctx.measureText(test).width>max&&line){out.push(line);line=word}else line=test}if(line)out.push(line);return out}
 function draw(){
- const a=state(),[w,h]=a.format.split(',').map(Number);c.width=w;c.height=h;
- const dark=a.theme==='dark',bg=dark?'#15213b':'#f7f6f1',fg=dark?'#fffdf8':'#15213b',muted=dark?'#a8c5cb':'#526078',teal='#00aeb5';
- ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
- // Geometría editorial abstracta, contenida en el margen derecho.
- ctx.save();ctx.globalAlpha=dark?.24:.20;ctx.fillStyle=teal;ctx.beginPath();ctx.arc(w*.88,h*.22,Math.min(w,h)*.23,0,Math.PI*2);ctx.fill();
- ctx.globalAlpha=dark?.28:.14;ctx.fillStyle=fg;ctx.fillRect(w*.91,0,w*.09,h*.44);
- ctx.globalAlpha=dark?.35:.18;ctx.strokeStyle=muted;ctx.lineWidth=Math.max(2,w*.002);
- for(let i=0;i<4;i++){ctx.beginPath();ctx.moveTo(w*.68,h*.88-i*h*.035);ctx.quadraticCurveTo(w*.82,h*.55-i*h*.02,w,h*.50-i*h*.02);ctx.stroke()}
- ctx.restore();
- const pad=w*.06;
- ctx.fillStyle=fg;ctx.font='700 '+Math.round(w*.055)+'px Georgia,serif';ctx.fillText('RFM',pad,h*.17);
- ctx.fillStyle=muted;ctx.font='500 '+Math.round(w*.018)+'px system-ui';ctx.fillText('Decision Intelligence · GovTech · Tech4Dev',pad,h*.215);
- ctx.fillStyle=fg;ctx.font='700 '+a.titleSize+'px Georgia,serif';
- const heading=a.kind==='article'&&a.article?a.article:a.title;
- const titleLines=wrap(heading,w*.76,'700 '+a.titleSize+'px Georgia,serif');
- let y=h*.42;titleLines.slice(0,3).forEach(line=>{ctx.fillText(line,pad,y);y+=a.titleSize*1.12});
- ctx.fillStyle=teal;ctx.fillRect(pad,y+8,w*.73,Math.max(4,w*.004));
- y+=h*.11;ctx.fillStyle=fg;const tagLines=wrap(a.tag,w*.72,'400 '+a.tagSize+'px Georgia,serif');ctx.font='400 '+a.tagSize+'px Georgia,serif';
- tagLines.slice(0,3).forEach(line=>{ctx.fillText(line,pad,y);y+=a.tagSize*1.35});
- if(a.meta){ctx.fillStyle=muted;ctx.font='600 '+Math.round(w*.018)+'px system-ui';ctx.fillText(a.meta,pad,Math.min(h*.82,y+h*.06))}
- if(a.author){ctx.fillStyle=fg;ctx.font='600 '+Math.round(w*.027)+'px system-ui';ctx.fillText('Rafael Fajardo Moreno',pad,h*.88);ctx.fillStyle=muted;ctx.font='500 '+Math.round(w*.016)+'px system-ui';ctx.fillText('Decision Intelligence · GovTech · Tech4Dev',pad,h*.925)}
- ctx.fillStyle=teal;ctx.fillRect(0,h*.975,w,h*.008);
- $('status').textContent='Vista previa · '+w+' × '+h+' px';
+ const a=state(),[w,h]=a.format.split(',').map(Number),img=images[a.mode];if(!img)return;c.width=w;c.height=h;ctx.drawImage(img,0,0,w,h);
+ const dark=!!a.mode,fg=dark?'#fffdf8':'#15213b',teal='#00bfc1';
+ // Retira únicamente los textos propios de la colección de frases; conserva el arte y el pie corporativo.
+ ctx.fillStyle=dark?'#00152e':'#fdfcf5';ctx.fillRect(0,660,w,270);
+ const title=a.kind==='article'&&a.article?a.article:a.section;
+ const scale=w/1254,pad=185*scale,titleSize=a.titleSize*scale,tagSize=a.tagSize*scale;
+ ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=teal;ctx.font='700 '+Math.round(24*scale)+'px system-ui';ctx.fillText(a.kind==='article'?'COLUMNA DE OPINIÓN':a.section, w/2,300*scale);
+ let lines=wrap(title,w*.86,'700 '+titleSize+'px Georgia,serif');ctx.fillStyle=fg;ctx.font='700 '+titleSize+'px Georgia,serif';let y=(a.kind==='article'?415:420)*scale;const step=titleSize*1.13;lines.slice(0,3).forEach(t=>{ctx.fillText(t,w/2,y);y+=step});
+ ctx.fillStyle=teal;ctx.fillRect(w*.20,625*scale,w*.60,13*scale);
+ ctx.fillStyle=fg;ctx.font='400 '+tagSize+'px Georgia,serif';let tagLines=wrap(a.tag,w*.78,'400 '+tagSize+'px Georgia,serif');let ty=705*scale;tagLines.slice(0,2).forEach(t=>{ctx.fillText(t,w/2,ty);ty+=tagSize*1.3});
+ if(a.meta){ctx.fillStyle=dark?'#b7d9dd':'#526078';ctx.font='600 '+Math.round(20*scale)+'px system-ui';ctx.fillText(a.meta,w/2,790*scale)}
+ if(a.url){ctx.fillStyle=teal;ctx.font='700 '+Math.round(22*scale)+'px system-ui';ctx.fillText('LEER COLUMNA COMPLETA  ↗',w/2,845*scale)}
+ $('status').textContent='Vista previa · plantilla '+(dark?'oscura':'clara')+' · '+w+' × '+h+' px';
+ const link=$('openArticle');if(validUrl(a.url)){link.href=a.url;link.style.display='block'}else{link.style.display='none';link.removeAttribute('href')}
 }
-function svgText(a){const [w,h]=a.format.split(',').map(Number),dark=a.theme==='dark',bg=dark?'#15213b':'#f7f6f1',fg=dark?'#fffdf8':'#15213b',muted=dark?'#a8c5cb':'#526078';const title=a.kind==='article'&&a.article?a.article:a.title;const lines=wrap(title,w*.76,'700 '+a.titleSize+'px Georgia,serif');let y=h*.42;const titleSvg=lines.slice(0,3).map(t=>{const s='<text x="'+(w*.06)+'" y="'+y+'" font-family="Georgia,serif" font-size="'+a.titleSize+'" font-weight="700" fill="'+fg+'">'+escapeXml(t)+'</text>';y+=a.titleSize*1.12;return s}).join('');y+=h*.11;ctx.font='400 '+a.tagSize+'px Georgia,serif';const tags=wrap(a.tag,w*.72,'400 '+a.tagSize+'px Georgia,serif').slice(0,3).map(t=>{const s='<text x="'+(w*.06)+'" y="'+y+'" font-family="Georgia,serif" font-size="'+a.tagSize+'" fill="'+fg+'">'+escapeXml(t)+'</text>';y+=a.tagSize*1.35;return s}).join('');return '<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'"><rect width="100%" height="100%" fill="'+bg+'"/><circle cx="'+(w*.88)+'" cy="'+(h*.22)+'" r="'+(Math.min(w,h)*.23)+'" fill="#00aeb5" opacity=".2"/><rect x="'+(w*.91)+'" width="'+(w*.09)+'" height="'+(h*.44)+'" fill="'+fg+'" opacity=".14"/><text x="'+(w*.06)+'" y="'+(h*.17)+'" font-family="Georgia,serif" font-size="'+(w*.055)+'" font-weight="700" fill="'+fg+'">RFM</text><text x="'+(w*.06)+'" y="'+(h*.215)+'" font-family="Arial,sans-serif" font-size="'+(w*.018)+'" fill="'+muted+'">Decision Intelligence · GovTech · Tech4Dev</text>'+titleSvg+'<rect x="'+(w*.06)+'" y="'+(y-h*.11+8)+'" width="'+(w*.73)+'" height="'+Math.max(4,w*.004)+'" fill="#00aeb5"/>'+tags+(a.meta?'<text x="'+(w*.06)+'" y="'+(h*.82)+'" font-family="Arial,sans-serif" font-size="'+(w*.018)+'" fill="'+muted+'">'+escapeXml(a.meta)+'</text>':'')+(a.author?'<text x="'+(w*.06)+'" y="'+(h*.88)+'" font-family="Arial,sans-serif" font-size="'+(w*.027)+'" font-weight="600" fill="'+fg+'">Rafael Fajardo Moreno</text><text x="'+(w*.06)+'" y="'+(h*.925)+'" font-family="Arial,sans-serif" font-size="'+(w*.016)+'" fill="'+muted+'">Decision Intelligence · GovTech · Tech4Dev</text>':'')+'<rect y="'+(h*.975)+'" width="'+w+'" height="'+(h*.008)+'" fill="#00aeb5"/></svg>'}
-function escapeXml(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
-function save(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
+function validUrl(s){try{const u=new URL(s);return u.protocol==='https:'||u.protocol==='http:'}catch{return false}}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function save(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}
 $('png').onclick=()=>{draw();c.toBlob(b=>{if(b)save(b,'RFM-Opinion.png')},'image/png')};
-$('svg').onclick=()=>{const xml=svgText(state());save(new Blob([xml],{type:'image/svg+xml;charset=utf-8'}),'RFM-Opinion.svg')};
-['kind','title','tagline','article','meta','showAuthor','format','theme','titleSize','tagSize'].forEach(id=>$(id).addEventListener('input',()=>{ $('articleLabel').style.display=$('kind').value==='article'?'block':'none';draw()}));
-$('articleLabel').style.display='none';draw();
+$('svg').onclick=()=>{draw();const a=state(),[w,h]=a.format.split(',').map(Number),dark=!!a.mode,fg=dark?'#fffdf8':'#15213b',bg=dark?'#00152e':'#fdfcf5',title=a.kind==='article'&&a.article?a.article:a.section;let lines=wrap(title,w*.86,'700 '+a.titleSize+'px Georgia,serif');let y=(a.kind==='article'?415:420),tSvg=lines.slice(0,3).map(t=>{const z='<text x="'+w/2+'" y="'+y+'" text-anchor="middle" dominant-baseline="middle" font-family="Georgia,serif" font-size="'+a.titleSize+'" font-weight="700" fill="'+fg+'">'+esc(t)+'</text>';y+=a.titleSize*1.13;return z}).join('');ctx.font='400 '+a.tagSize+'px Georgia,serif';const tags=wrap(a.tag,w*.78,'400 '+a.tagSize+'px Georgia,serif').slice(0,2).map((t,i)=>'<text x="'+w/2+'" y="'+(705+i*a.tagSize*1.3)+'" text-anchor="middle" dominant-baseline="middle" font-family="Georgia,serif" font-size="'+a.tagSize+'" fill="'+fg+'">'+esc(t)+'</text>').join('');const xml='<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'"><image width="'+w+'" height="'+h+'" href="'+sources[a.mode]+'"/><rect y="660" width="'+w+'" height="270" fill="'+bg+'"/><text x="'+w/2+'" y="300" text-anchor="middle" font-family="Arial,sans-serif" font-size="24" font-weight="700" fill="#00bfc1">'+esc(a.kind==='article'?'COLUMNA DE OPINIÓN':a.section)+'</text>'+tSvg+'<rect x="'+(w*.2)+'" y="625" width="'+(w*.6)+'" height="13" fill="#00bfc1"/>'+tags+(a.meta?'<text x="'+w/2+'" y="790" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" fill="'+(dark?'#b7d9dd':'#526078')+'">'+esc(a.meta)+'</text>':'')+(a.url?'<text x="'+w/2+'" y="845" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="#00bfc1">LEER COLUMNA COMPLETA</text>':'')+'</svg>';save(new Blob([xml],{type:'image/svg+xml'}),'RFM-Opinion.svg')};
+$('html').onclick=()=>{const a=state();if(!validUrl(a.url)){alert('Introduce un enlace web válido (https://...) para crear la tarjeta clicable.');return}draw();const png=c.toDataURL('image/png');const doc='<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(a.article||'Opinión · Rafael Fajardo Moreno')+'</title><body style="margin:0;background:#15213b;display:grid;place-items:center;min-height:100vh"><a href="'+esc(a.url)+'" target="_blank" rel="noopener" style="display:block;max-width:1000px"><img src="'+png+'" alt="Leer columna: '+esc(a.article||a.section)+'" style="display:block;width:100%;height:auto"></a></body></html>';save(new Blob([doc],{type:'text/html'}),'RFM-Opinion-clicable.html')};
+['kind','sectionTitle','article','tagline','meta','url','showAuthor','format','theme','titleSize','tagSize'].forEach(id=>$(id).addEventListener('input',draw));
+Promise.all([load(0),load(1)]).then(draw).catch(e=>$('status').textContent='Error al cargar la identidad corporativa: '+e.message);
 </script></body></html>
